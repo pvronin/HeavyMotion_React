@@ -1,17 +1,19 @@
-import React from 'react';
+import Header from "./components/Header";
+import { GsapBox } from "./components/GsapBox";
 
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { GsapBox } from './components/GsapBox';
-import Header from './components/Header';
-import Footer from './components/Footer';
-
-function App() {
+export default function App() {
     return (
         <>
+            <a
+                href="#main-content"
+                className="skip-link fixed left-4 top-4 z-[200] -translate-y-24 rounded-lg bg-cyan-300 px-4 py-3 font-semibold text-slate-950 shadow-xl focus:translate-y-0"
+            >
+                Skip to content
+            </a>
             <Header />
-            <GsapBox />
+            <main id="main-content">
+                <GsapBox />
+            </main>
         </>
-    )
+    );
 }
-
-export default App;
