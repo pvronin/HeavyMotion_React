@@ -1,619 +1,646 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/all";
+import { SplitText } from "gsap/SplitText";
 import { useRef, useState } from "react";
+import {
+    ArrowDownIcon,
+    ArrowRightIcon,
+    ArrowUpRightIcon,
+    AtomIcon,
+    BookOpenIcon,
+    BooksIcon,
+    CursorIcon,
+    DeviceMobileCameraIcon,
+    LightningIcon,
+    PaletteIcon,
+    RocketLaunchIcon,
+    ScanIcon,
+    SlidersHorizontalIcon,
+    SpeedometerIcon,
+    SpiralIcon,
+} from "@phosphor-icons/react";
 import Footer from "./Footer";
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpRightIcon, AtomIcon, BookOpenIcon, BooksIcon, DeviceMobileCameraIcon, LightningIcon, PaletteIcon, RocketLaunchIcon, ScanIcon, SlidersHorizontalIcon, SparkleIcon, SpeedometerIcon, SpiralIcon } from "@phosphor-icons/react";
-import { CursorIcon } from "@phosphor-icons/react/dist/ssr";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
-export  function GsapBox() {
-    const h2Ref = useRef();
-    const pRef = useRef();
-    const outerscroller = useRef();
-    const horizontalContainer = useRef();
+const PANEL_LABELS = ["Motion Graphics", "Fluid Animation", "Dynamic Effects"];
+
+const featureStats = [
+    { value: "React 19", label: "Component-driven interface", color: "from-blue-400 to-cyan-400" },
+    { value: "GSAP 3", label: "Timeline-based animation", color: "from-purple-400 to-pink-400" },
+    { value: "ScrollTrigger", label: "Scroll-linked scenes", color: "from-emerald-400 to-green-400" },
+    { value: "Responsive", label: "Designed for every screen", color: "from-pink-400 to-rose-400" },
+];
+
+export function GsapBox() {
+    const rootRef = useRef(null);
+    const titleRef = useRef(null);
+    const subtitleRef = useRef(null);
+    const outerScrollerRef = useRef(null);
+    const horizontalContainerRef = useRef(null);
+    const horizontalTriggerRef = useRef(null);
+    const activeIndexRef = useRef(0);
     const [activeSection, setActiveSection] = useState(0);
 
+    const scrollToPanel = (index) => {
+        const panels = horizontalContainerRef.current?.children;
+        if (!panels?.length) return;
 
+        const safeIndex = Math.max(0, Math.min(index, panels.length - 1));
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const trigger = horizontalTriggerRef.current;
 
-    useGSAP(() => {
-        // 1. SplitText animations for intro section
-        const splitH2 = new SplitText(h2Ref.current, { type: "words, chars" });
-        const splitP = new SplitText(pRef.current, { type: "words, chars" });
-
-        // انیمیشن ورودی متن
-        gsap.from(splitH2.chars, {
-            skewX: 30,
-            scale: 2,
-            width: "90px",     // تغییر عرض
-            height: "200px",    // تغییر ارتفاع
-            left: "-800",
-            color: "blue",
-
-
-            rotationY: 360,
-            y: -200,
-            opacity: 0,
-            stagger: 0.08,
-            duration: 2.8,
-            ease: "back.out(1.7)",
-        });
-
-        gsap.from(splitP.chars, {
-            y: 100,
-            opacity: 0,
-            stagger: 0.02,
-            duration: 0.6,
-            ease: "power2.out",
-            delay: 2.8
-        });
-
-        // 2. افکت نور متحرک در پشت متن
-        gsap.to(h2Ref.current, {
-            textShadow: "0 0 10px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.3), 0 0 30px rgba(59, 130, 246, 0.4)",
-            duration: 1.9,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut"
-        });
-
-        // 5. اسکرول افقی
-        const sections = gsap.utils.toArray(horizontalContainer.current.children);
-        const sectionCount = sections.length;
-
-        const scrollTween = gsap.to(sections, {
-            xPercent: -100 * (sectionCount - 1),
-            ease: "power2.inOut",
-            scrollTrigger: {
-                trigger: outerscroller.current,
-                pin: true,
-                scrub: 1.5,
-                end: () => "+=" + (horizontalContainer.current.scrollWidth - window.innerWidth),
-                markers: false,
-                snap: 1 / (sectionCount - 1),
-                onUpdate: (self) => {
-                    const progress = self.progress * 100;
-                    document.documentElement.style.setProperty('--scroll-progress', `${progress}%`);
-
-                    // تشخیص سکشن فعال
-                    const activeIndex = Math.floor(self.progress * (sectionCount - 1));
-                    setActiveSection(activeIndex);
-                }
-            }
-        });
-
-        // 6. انیمیشن محتوای هر سکشن با افکت‌های پیشرفته
-        sections.forEach((section, index) => {
-            const text = section.querySelector('.section-content');
-            const bgShape = section.querySelector('.bg-shape');
-            const floatingElements = section.querySelectorAll('.floating-element');
-
-            // انیمیشن ورودی سکشن
-            gsap.from(section, {
-                opacity: 0,
-                scale: 0.95,
-                duration: 1,
-                scrollTrigger: {
-                    trigger: section,
-                    start: "left center",
-                    containerAnimation: scrollTween,
-                    toggleActions: "play none none reverse"
-                }
+        if (reducedMotion || !trigger) {
+            panels[safeIndex]?.scrollIntoView({
+                behavior: reducedMotion ? "auto" : "smooth",
+                block: "start",
             });
-
-            // انیمیشن محتوا
-            gsap.from(text, {
-                opacity: 0,
-                y: -150,
-                scale: 0.8,
-                rotationX: -30,
-                duration: 1.2,
-                ease: "elastic.out(1, 0.5)",
-                scrollTrigger: {
-                    trigger: section,
-                    start: "center center",
-                    containerAnimation: scrollTween,
-                    toggleActions: "play none none reverse"
-                }
-            });
-
-            // انیمیشن شکل پس‌زمینه
-            if (bgShape) {
-                gsap.from(bgShape, {
-                    scale: 0,
-                    duration: 2,
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        trigger: section,
-                        start: "center center",
-                        containerAnimation: scrollTween
-                    }
-                });
-            }
-
-            // انیمیشن عناصر شناور
-            floatingElements.forEach((element, i) => {
-                gsap.from(element, {
-                    y: 100,
-                    opacity: 0,
-                    scale: 0,
-                    duration: 1,
-                    delay: i * 0.2,
-                    ease: "back.out(1.7)",
-                    scrollTrigger: {
-                        trigger: section,
-                        start: "center center",
-                        containerAnimation: scrollTween
-                    }
-                });
-
-                // انیمیشن مداوم برای عناصر شناور
-                gsap.to(element, {
-                    y: 30,
-                    duration: 2,
-                    repeat: -1,
-                    yoyo: true,
-                    ease: "sine.inOut",
-                    delay: i * 0.3
-                });
-            });
-
-            // انیمیشن عدد شماره
-            const number = section.querySelector('.section-number');
-            gsap.from(number, {
-                opacity: 0,
-                y: 100,
-                duration: 1,
-                ease: "back.out(1.7)",
-                scrollTrigger: {
-                    trigger: section,
-                    start: "center center",
-                    containerAnimation: scrollTween,
-                    delay: 0.3
-                }
-            });
-
-            // انیمیشن دکمه
-            const button = section.querySelector('.section-button');
-            if (button) {
-                gsap.from(button, {
-                    opacity: 0,
-                    y: 50,
-                    scale: 0.5,
-                    duration: 1,
-                    ease: "elastic.out(1, 0.5)",
-                    scrollTrigger: {
-                        trigger: section,
-                        start: "center center",
-                        containerAnimation: scrollTween,
-                        delay: 0.6
-                    }
-                });
-
-                // افکت هاور روی دکمه
-                button.addEventListener('mouseenter', () => {
-                    gsap.to(button, {
-                        scale: 1.1,
-                        boxShadow: "0 20px 40px rgba(0, 0, 0, 0.3)",
-                        duration: 0.3
-                    });
-                });
-
-                button.addEventListener('mouseleave', () => {
-                    gsap.to(button, {
-                        scale: 1,
-                        boxShadow: "0 10px 20px rgba(0, 0, 0, 0.2)",
-                        duration: 0.3
-                    });
-                });
-            }
-        });
-
-
-
-        // 8. افکت اسکرول پیشرفت
-        const progressBar = document.querySelector('.scroll-progress');
-        if (progressBar) {
-            gsap.to(progressBar, {
-                width: "100%",
-                ease: "none",
-                scrollTrigger: {
-                    trigger: outerscroller.current,
-                    start: "top top",
-                    end: () => "+=" + (horizontalContainer.current.scrollWidth),
-                    scrub: true
-                }
-            });
+            return;
         }
 
-        // 9. انیمیشن برای کارت‌های آمار
-        const statCards = document.querySelectorAll('.stat-card');
-        statCards.forEach((card, i) => {
-            gsap.from(card, {
-                opacity: 0,
-                y: 50,
-                duration: 0.8,
-                delay: i * 0.2,
-                scrollTrigger: {
-                    trigger: card,
-                    start: "top 80%",
-                    toggleActions: "play none none none"
-                }
-            });
+        const progress = safeIndex / Math.max(1, panels.length - 1);
+        const targetY = trigger.start + (trigger.end - trigger.start) * progress;
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+    };
 
-            // انیمیشن شمارنده اعداد
-            const number = card.querySelector('.stat-number');
-            if (number) {
-                const target = parseInt(number.textContent);
-                gsap.fromTo(number,
-                    { innerHTML: 0 },
-                    {
-                        innerHTML: target,
-                        duration: 2,
-                        delay: 0.5,
-                        snap: { innerHTML: 1 },
-                        scrollTrigger: {
-                            trigger: card,
-                            start: "top 80%",
-                            toggleActions: "play none none none"
-                        }
-                    }
-                );
+    useGSAP(
+        () => {
+            const prefersReducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+
+            if (prefersReducedMotion) {
+                return () => {
+                    horizontalTriggerRef.current = null;
+                };
             }
-        });
 
+            const titleSplit = titleRef.current
+                ? new SplitText(titleRef.current, { type: "words, chars" })
+                : null;
 
-        return () => {
-            splitH2.revert();
-            splitP.revert();
-            ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-        };
-    }, []);
+            if (titleSplit?.chars?.length) {
+                gsap.from(titleSplit.chars, {
+                    y: 70,
+                    rotateX: -75,
+                    opacity: 0,
+                    filter: "blur(8px)",
+                    stagger: 0.025,
+                    duration: 1.15,
+                    ease: "power3.out",
+                    delay: 0.15,
+                });
+            }
+
+            if (subtitleRef.current) {
+                gsap.from(subtitleRef.current, {
+                    y: 24,
+                    opacity: 0,
+                    duration: 0.8,
+                    delay: 0.55,
+                    ease: "power2.out",
+                });
+            }
+
+            const panels = Array.from(
+                horizontalContainerRef.current?.children ?? [],
+            );
+            const panelCount = panels.length;
+
+            if (panelCount > 1 && outerScrollerRef.current && horizontalContainerRef.current) {
+                const progressBar = rootRef.current?.querySelector(".scroll-progress");
+
+                const horizontalTween = gsap.to(panels, {
+                    xPercent: -100 * (panelCount - 1),
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: outerScrollerRef.current,
+                        pin: true,
+                        scrub: 1,
+                        end: () =>
+                            `+=${Math.max(
+                                1,
+                                horizontalContainerRef.current.scrollWidth - window.innerWidth,
+                            )}`,
+                        snap: {
+                            snapTo: 1 / (panelCount - 1),
+                            duration: 0.35,
+                            delay: 0.08,
+                            ease: "power1.inOut",
+                        },
+                        onUpdate: (self) => {
+                            const nextIndex = Math.round(
+                                self.progress * (panelCount - 1),
+                            );
+
+                            if (activeIndexRef.current !== nextIndex) {
+                                activeIndexRef.current = nextIndex;
+                                setActiveSection(nextIndex);
+                            }
+
+                            if (progressBar) {
+                                progressBar.style.transform = `scaleX(${self.progress})`;
+                                progressBar.setAttribute(
+                                    "aria-valuenow",
+                                    String(Math.round(self.progress * 100)),
+                                );
+                            }
+                        },
+                        onRefresh: (self) => {
+                            if (progressBar) {
+                                progressBar.style.transform = `scaleX(${self.progress})`;
+                                progressBar.setAttribute(
+                                    "aria-valuenow",
+                                    String(Math.round(self.progress * 100)),
+                                );
+                            }
+                        },
+                    },
+                });
+
+                horizontalTriggerRef.current = horizontalTween.scrollTrigger;
+
+                panels.forEach((panel) => {
+                    const content = panel.querySelector(".section-content");
+                    const backgroundShape = panel.querySelector(".bg-shape");
+                    const floatingElements = panel.querySelectorAll(".floating-element");
+                    const sectionNumber = panel.querySelector(".section-number");
+
+                    if (content) {
+                        gsap.from(content, {
+                            y: 48,
+                            opacity: 0,
+                            scale: 0.96,
+                            duration: 0.85,
+                            ease: "power3.out",
+                            scrollTrigger: {
+                                trigger: panel,
+                                containerAnimation: horizontalTween,
+                                start: "left 72%",
+                                toggleActions: "play none none reverse",
+                            },
+                        });
+                    }
+
+                    if (backgroundShape) {
+                        gsap.from(backgroundShape, {
+                            scale: 0.65,
+                            opacity: 0,
+                            duration: 1.2,
+                            ease: "power2.out",
+                            scrollTrigger: {
+                                trigger: panel,
+                                containerAnimation: horizontalTween,
+                                start: "left 65%",
+                            },
+                        });
+                    }
+
+                    if (sectionNumber) {
+                        gsap.from(sectionNumber, {
+                            y: 32,
+                            opacity: 0,
+                            duration: 0.7,
+                            ease: "power2.out",
+                            scrollTrigger: {
+                                trigger: panel,
+                                containerAnimation: horizontalTween,
+                                start: "left 65%",
+                            },
+                        });
+                    }
+
+                    floatingElements.forEach((element, index) => {
+                        gsap.to(element, {
+                            y: index % 2 === 0 ? 18 : -18,
+                            x: index % 2 === 0 ? -8 : 8,
+                            duration: 2.8 + index * 0.35,
+                            repeat: -1,
+                            yoyo: true,
+                            ease: "sine.inOut",
+                            delay: index * 0.15,
+                        });
+                    });
+                });
+            }
+
+            const statCards = rootRef.current?.querySelectorAll(".stat-card") ?? [];
+            if (statCards.length) {
+                gsap.from(statCards, {
+                    y: 28,
+                    opacity: 0,
+                    duration: 0.7,
+                    stagger: 0.12,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: ".stats-grid",
+                        start: "top 82%",
+                        once: true,
+                    },
+                });
+            }
+
+            ScrollTrigger.refresh();
+
+            return () => {
+                titleSplit?.revert();
+                horizontalTriggerRef.current = null;
+                document.documentElement.style.removeProperty("--scroll-progress");
+            };
+        },
+        { scope: rootRef },
+    );
 
     return (
-        <div className="bg-gradient-to-b from-gray-900 via-black to-gray-900 text-white overflow-hidden relative">
-
-            {/* سکشن اول - معرفی */}
-            <section className="min-h-screen w-full flex flex-col justify-center items-center p-8 relative overflow-hidden">
-
-
-                <div className="relative z-10 text-center">
-                    <div className="inline-block mb-8">
-                        <span className="px-4 py-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full text-blue-300 text-sm font-semibold border border-blue-500/30">
-                            NEXT GENERATION ANIMATION
-                        </span>
-                    </div>
-
-                    <h2 ref={h2Ref} className="text-5xl md:text-7xl lg:text-8xl font-bold mb-8 tracking-tight leading-tight">
-                        Heavy Motion <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-500 animate-gradient bg-300%">Design</span>
-                    </h2>
-
-                    <p ref={pRef} className="text-xl md:text-2xl max-w-3xl mx-auto text-gray-300 leading-relaxed mb-12">
-                        Bold, fluid motion and intricate animations possess a mesmerizing beauty that transcends traditional design boundaries.
-                    </p>
-
-                    <div className="flex flex-col md:flex-row gap-4 justify-center mb-16">
-                        <button className="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl font-semibold text-lg hover:shadow-2xl hover:shadow-blue-500/40 transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 flex items-center gap-2">
-                            <RocketLaunchIcon size={20} weight="duotone" />
-                            Get Started Now
-                        </button>
-
-                        <button className="px-8 py-4 bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-xl font-semibold text-lg hover:bg-gray-700/50 transition-all duration-300 flex items-center gap-2">
-                            <BookOpenIcon size={20} weight="duotone" />
-                            View Examples
-                        </button>
-                    </div>
-
-                    <div className="mt-12">
-                        <div className="flex justify-center space-x-4 mb-4">
-                            {[...Array(3)].map((_, i) => (
-                                <div
-                                    key={i}
-                                    className="w-3 h-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 animate-pulse floating-element"
-                                    style={{ animationDelay: `${i * 0.2}s` }}
-                                />
-                            ))}
-                        </div>
-                        <p className="text-gray-400 animate-bounce flex items-center justify-center gap-2">
-                            <ArrowDownIcon size={20} weight="duotone" />
-
-
-                            Scroll down to explore
-                        </p>
-                    </div>
+        <div
+            ref={rootRef}
+            className="relative isolate overflow-x-clip bg-[#05070d] text-white"
+        >
+            {/* Intro */}
+            <section
+                id="home"
+                aria-labelledby="hero-title"
+                className="relative flex min-h-[92svh] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-36 text-center sm:px-8"
+            >
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                >
+                    <div className="absolute -left-40 top-12 h-96 w-96 rounded-full bg-blue-600/15 blur-[120px]" />
+                    <div className="absolute -right-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-purple-600/15 blur-[130px]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.07),transparent_38%)]" />
+                    <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                 </div>
 
-                {/* نشانگر اسکرول */}
-                <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2">
-                    <div className="w-6 h-10 border-2 border-gray-600 rounded-full flex justify-center">
-                        <div className="w-1 h-3 bg-gradient-to-b from-blue-400 to-transparent rounded-full mt-2 animate-scroll"></div>
+                <div className="relative z-10 mx-auto w-full max-w-6xl">
+                    <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-xs font-semibold tracking-[0.18em] text-cyan-200 sm:text-sm">
+                        <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,0.9)]" />
+                        MOTION DESIGN, REIMAGINED
+                    </div>
+
+                    <h1
+                        id="hero-title"
+                        ref={titleRef}
+                        className="mx-auto max-w-5xl text-5xl font-black leading-[1.03] tracking-[-0.06em] sm:text-7xl lg:text-8xl xl:text-9xl"
+                    >
+                        Heavy Motion
+                        <span className="block bg-gradient-to-r from-blue-300 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+                            Design
+                        </span>
+                    </h1>
+
+                    <p
+                        ref={subtitleRef}
+                        className="mx-auto mt-8 max-w-2xl text-base leading-8 text-slate-300 sm:text-xl"
+                    >
+                        A hands-on showcase of expressive motion, scroll-driven
+                        storytelling, and fluid interactions built with React and GSAP.
+                    </p>
+
+                    <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+                        <a
+                            href="#features"
+                            className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-7 py-4 text-base font-semibold shadow-lg shadow-cyan-950/40 transition duration-300 hover:-translate-y-1 hover:shadow-cyan-500/20"
+                        >
+                            Explore the experience
+                            <ArrowRightIcon
+                                size={20}
+                                weight="bold"
+                                className="transition-transform group-hover:translate-x-1"
+                            />
+                        </a>
+                        <a
+                            href="https://gsap.com/docs/v3/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-7 py-4 text-base font-semibold text-slate-100 backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/[0.08]"
+                        >
+                            <BookOpenIcon size={20} weight="duotone" />
+                            Read GSAP docs
+                        </a>
+                    </div>
+
+                    <div className="mt-20 flex flex-col items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-slate-500">
+                        <span>Scroll to discover</span>
+                        <ArrowDownIcon size={18} className="animate-bounce text-cyan-300" />
                     </div>
                 </div>
             </section>
 
-            {/* ناوبری سکشن‌ها */}
-            <div className="fixed top-1/2 right-8 transform -translate-y-1/2 z-40 hidden md:block">
-                <div className="flex flex-col gap-4">
-                    {["Motion", "Fluid", "Dynamic"].map((label, index) => (
+            {/* Horizontal experience */}
+            <section
+                id="features"
+                ref={outerScrollerRef}
+                aria-label="Motion design features"
+                className="relative overflow-hidden"
+            >
+                <div
+                    className="scroll-progress-shell fixed left-0 top-0 z-[120] h-1 w-full bg-white/10"
+                    aria-hidden="false"
+                >
+                    <div
+                        className="scroll-progress h-full w-full origin-left scale-x-0 bg-gradient-to-r from-blue-400 via-cyan-300 to-violet-400"
+                        role="progressbar"
+                        aria-label="Feature presentation progress"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    />
+                </div>
+
+                <div className="pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-4 md:flex lg:right-8">
+                    {PANEL_LABELS.map((label, index) => (
                         <button
-                            key={index}
-                            className={`section-nav-item w-3 h-3 rounded-full transition-all duration-300 ${activeSection === index
-                                ? 'bg-gradient-to-r from-blue-500 to-purple-500 w-12'
-                                : 'bg-gray-600 hover:bg-gray-500'
-                                }`}
-                            title={`Go to ${label}`}
-                        >
-                            <span className="sr-only">{label}</span>
-                        </button>
+                            key={label}
+                            type="button"
+                            onClick={() => scrollToPanel(index)}
+                            aria-label={`Go to ${label}`}
+                            aria-pressed={activeSection === index}
+                            className={`pointer-events-auto h-3 rounded-full transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 ${
+                                activeSection === index
+                                    ? "w-10 bg-gradient-to-r from-blue-400 to-cyan-300"
+                                    : "w-3 bg-slate-600 hover:bg-slate-400"
+                            }`}
+                        />
                     ))}
                 </div>
-            </div>
 
-            {/* بار پیشرفت اسکرول */}
-            <div className="fixed top-0 left-0 w-full h-1 z-50 bg-gray-800/50 backdrop-blur-sm">
-                <div className="scroll-progress h-full bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-600 w-0"></div>
-            </div>
-
-            {/* بخش اسکرول افقی */}
-            <div ref={outerscroller} className="relative overflow-hidden">
                 <div
-                    ref={horizontalContainer}
-                    className="flex w-[300%] overflow-x-hidden"
+                    ref={horizontalContainerRef}
+                    className="horizontal-panels flex w-[300%] overflow-hidden"
                 >
-                    {/* سکشن ۱ */}
-                    <section className="min-h-screen w-[100%] flex justify-center items-center relative bg-gradient-to-br from-gray-800/50 via-gray-900 to-gray-800/50 overflow-hidden">
-                        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-                        <div className="bg-shape absolute top-20 right-20 w-64 h-64 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-full blur-xl"></div>
+                    {/* Panel 1 */}
+                    <section
+                        aria-labelledby="motion-graphics-title"
+                        className="horizontal-panel relative flex min-h-screen w-1/3 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-[#0b1322] to-slate-950 px-5 py-20 sm:px-10"
+                    >
+                        <div aria-hidden="true" className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.2)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.2)_1px,transparent_1px)] [background-size:48px_48px]" />
+                        <div aria-hidden="true" className="bg-shape absolute -right-20 top-16 h-72 w-72 rounded-full bg-cyan-500/15 blur-[90px] sm:h-96 sm:w-96" />
+                        <div aria-hidden="true" className="floating-element absolute left-[12%] top-[20%] h-4 w-4 rounded-full bg-cyan-300/60 blur-[1px]" />
+                        <div aria-hidden="true" className="floating-element absolute bottom-[18%] right-[14%] h-8 w-8 rounded-full border border-blue-300/40" />
 
-                        {/* عناصر شناور اضافی */}
-                        <div className="floating-element absolute top-32 left-32 w-8 h-8 bg-blue-500/10 rounded-full blur-sm"></div>
-                        <div className="floating-element absolute bottom-32 right-32 w-12 h-12 bg-cyan-500/10 rounded-full blur-sm"></div>
-
-                        <div className="section-content text-center relative z-10 p-8 max-w-6xl">
-                            <div className="section-number text-9xl font-bold text-gray-700/30 absolute top-8 left-8">01</div>
-                            <div className="mb-8">
-                                <span className="px-6 py-2 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-full text-blue-300 text-sm font-semibold border border-blue-500/30 inline-block">
-                                    FEATURE HIGHLIGHT
-                                </span>
+                        <div className="section-content relative z-10 mx-auto w-full max-w-5xl text-center">
+                            <div className="section-number pointer-events-none absolute -right-2 -top-20 text-7xl font-black tracking-tighter text-white/[0.05] sm:-right-8 sm:-top-28 sm:text-[11rem]">
+                                01
                             </div>
-                            <h2 className="text-6xl md:text-8xl font-bold mb-6 tracking-tighter leading-tight">
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">Motion</span> Graphics
-                            </h2>
-                            <p className="text-xl md:text-2xl max-w-2xl mx-auto text-gray-300 mb-10 leading-relaxed">
-                                Create stunning visual experiences with our advanced motion graphics toolkit. Transform static designs into living art.
-                            </p>
-                            <div className="flex flex-wrap justify-center gap-6 mb-12">
-                                <div className="px-6 py-3 bg-gray-800/50 rounded-lg border border-gray-700 flex gap-2 items-center">
-                                    <LightningIcon size={20} weight="duotone" className="text-blue-400" /> Real-time rendering
-                                </div>
-                                <div className="px-6 py-3 bg-gray-800/50 rounded-lg border border-gray-700 flex gap-2 items-center">
-                                    <PaletteIcon size={20} weight="duotone" className="text-cyan-400" /> Customizable effects
-                                </div>
-                                <div className="px-6 py-3 bg-gray-800/50 rounded-lg border border-gray-700 flex gap-2 items-center">
-                                    <SpeedometerIcon size={20} weight="duotone" className="text-purple-400" /> 60 FPS performance
-                                </div>
-                            </div>
-                            <button className="section-button px-10 py-5 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-full font-semibold text-lg hover:shadow-2xl hover:shadow-blue-500/40 transition-all duration-300 group">
-                                <span className="flex items-center gap-3">
-                                    Explore Features
-                                    <span className="group-hover:translate-x-2 transition-transform duration-300"><ArrowRightIcon size={20} weight="fill" /></span>
-                                </span>
-                            </button>
-                        </div>
-                    </section>
-
-                    {/* سکشن ۲ */}
-                    <section className="min-h-screen w-[100%] flex justify-center items-center relative bg-gradient-to-br from-gray-900/50 via-purple-900/20 to-gray-900/50 overflow-hidden">
-                        <div className="absolute inset-0 bg-dot-pattern opacity-10"></div>
-                        <div className="bg-shape absolute bottom-20 left-20 w-80 h-80 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-xl"></div>
-
-                        {/* عناصر شناور اضافی */}
-                        <div className="floating-element absolute top-40 right-40 w-10 h-10 bg-purple-500/10 rounded-full blur-sm"></div>
-                        <div className="floating-element absolute bottom-40 left-40 w-16 h-16 bg-pink-500/10 rounded-full blur-sm"></div>
-
-                        <div className="section-content text-center relative z-10 p-8 max-w-6xl">
-                            <div className="section-number text-9xl font-bold text-gray-700/30 absolute top-8 right-8">02</div>
-                            <div className="mb-8">
-                                <span className="px-6 py-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full text-purple-300 text-sm font-semibold border border-purple-500/30 inline-block">
-                                    ADVANCED TECHNOLOGY
-                                </span>
-                            </div>
-                            <h2 className="text-6xl md:text-8xl font-bold mb-6 tracking-tighter leading-tight">
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Fluid</span> Animation
-                            </h2>
-                            <p className="text-xl md:text-2xl max-w-2xl mx-auto text-gray-300 mb-10 leading-relaxed">
-                                Seamless transitions and smooth animations that captivate your audience. Powered by physics-based motion algorithms.
-                            </p>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
-                                <div className="p-6 bg-gray-800/30 rounded-2xl border border-gray-700/50 backdrop-blur-sm">
-                                    <AtomIcon size={34} weight="duotone" className="mx-auto mb-2 text-pink-400" />
-                                    <h4 className="font-semibold mb-2">Precision Control</h4>
-                                    <p className="text-gray-400 text-sm">Pixel-perfect animation timing</p>
-                                </div>
-                                <div className="p-6 bg-gray-800/30 rounded-2xl border border-gray-700/50 backdrop-blur-sm">
-                                    <SpiralIcon size={34} weight="duotone" className="mx-auto mb-2 text-blue-400" />
-                                    <h4 className="font-semibold mb-2">Smart Interpolation</h4>
-                                    <p className="text-gray-400 text-sm">AI-powered motion smoothing</p>
-                                </div>
-                                <div className="p-6 bg-gray-800/30 rounded-2xl border border-gray-700/50 backdrop-blur-sm">
-                                    <SlidersHorizontalIcon size={34} weight="duotone" className="mx-auto mb-2 text-cyan-400" />
-                                    <h4 className="font-semibold mb-2">Real-time Editing</h4>
-                                    <p className="text-gray-400 text-sm">See changes as you make them</p>
-                                </div>
-                            </div>
-                            <button className="section-button px-10 py-5 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full font-semibold text-lg hover:shadow-2xl hover:shadow-purple-500/40 transition-all duration-300 group">
-                                <span className="flex items-center gap-3">
-                                    View Examples
-                                    <ArrowUpRightIcon
-                                        size={20}
-                                        weight="fill"
-                                        className="group-hover:rotate-45 transition-transform duration-300"
-                                    />
-                                </span>
-                            </button>
-                        </div>
-                    </section>
-
-                    {/* سکشن ۳ */}
-                    <section className="min-h-screen w-[100%] flex justify-center items-center relative bg-gradient-to-br from-black via-blue-900/10 to-black overflow-hidden">
-                        <div className="absolute inset-0 bg-wave-pattern opacity-5"></div>
-                        <div className="bg-shape absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-blue-600/10 to-emerald-500/10 rounded-full blur-xl"></div>
-
-                        {/* عناصر شناور اضافی */}
-                        <div className="floating-element absolute top-20 right-20 w-14 h-14 bg-blue-500/10 rounded-full blur-sm"></div>
-                        <div className="floating-element absolute bottom-20 left-20 w-20 h-20 bg-emerald-500/10 rounded-full blur-sm"></div>
-
-                        <div className="section-content text-center relative z-10 p-8 max-w-6xl">
-                            <div className="section-number text-9xl font-bold text-gray-700/30 absolute bottom-8 left-8">03</div>
-                            <div className="mb-8">
-                                <span className="px-6 py-2 bg-gradient-to-r from-emerald-500/20 to-blue-500/20 rounded-full text-emerald-300 text-sm font-semibold border border-emerald-500/30 inline-block">
-                                    INTERACTIVE EXPERIENCE
-                                </span>
-                            </div>
-                            <h2 className="text-6xl md:text-8xl font-bold mb-6 tracking-tighter leading-tight">
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-400">Dynamic</span> Effects
-                            </h2>
-                            <p className="text-xl md:text-2xl max-w-2xl mx-auto text-gray-300 mb-10 leading-relaxed">
-                                Interactive and dynamic effects that respond to user engagement. Create memorable experiences that stand out.
-                            </p>
-                            <div className="flex gap-4 items-center justify-center">
-                                <div className="relative inline-block">
-                                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-blue-500 rounded-full blur-xl opacity-30"></div>
-                                    <div className="relative px-8 py-4 bg-gray-900/80 backdrop-blur-sm rounded-full border border-gray-700 flex items-center gap-4 flex-wrap justify-center">
-                                        <span className="flex items-center gap-2 text-lg">
-                                            <CursorIcon weight="duotone" size={18} />
-                                            Mouse Interactions
-                                        </span>
-
-                                        <span className="mx-2">•</span>
-
-                                        <span className="flex items-center gap-2 text-lg">
-                                            <DeviceMobileCameraIcon weight="duotone" size={18} />
-                                            Touch Gestures
-                                        </span>
-
-                                        <span className="mx-2">•</span>
-
-                                        <span className="flex items-center gap-2 text-lg">
-                                            <ScanIcon weight="duotone" size={18} />
-                                            Scroll Effects
-                                        </span>
-                                    </div>
-                                </div>
-                                <button className="section-button px-10 py-5 bg-gradient-to-r from-emerald-600 to-blue-600 rounded-full font-semibold text-lg hover:shadow-2xl hover:shadow-emerald-500/40 transition-all duration-300 group">
-                                    <span className="flex items-center gap-3">
-                                        Get Started
-                                        <span className="group-hover:scale-125 transition-transform duration-300"><SparkleIcon size={18} weight="duotone" /></span>
-                                    </span>
-                                </button>
-                            </div>
-
-                        </div>
-                    </section>
-                </div>
-            </div>
-
-            {/* سکشن پایانی */}
-            <section className="min-h-screen w-full flex flex-col justify-center items-center p-8 relative overflow-hidden">
-                <div className="absolute inset-0">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
-                    <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl"></div>
-                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full bg-radial-gradient opacity-5"></div>
-                </div>
-
-                <div className="relative z-10 text-center max-w-6xl">
-                    <div className="mb-12">
-                        <span className="px-6 py-3 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full text-blue-300 text-sm font-semibold border border-blue-500/30">
-                            READY TO TRANSFORM YOUR PROJECTS
-                        </span>
-                    </div>
-
-                    <h2 className="text-5xl md:text-7xl font-bold mb-10 leading-tight">
-                        Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-500 animate-gradient bg-300%">Elevate</span> Your Design?
-                    </h2>
-
-                    <p className="text-xl md:text-2xl text-gray-300 mb-12 leading-relaxed max-w-3xl mx-auto">
-                        Join thousands of designers creating breathtaking motion experiences with our powerful animation framework.
-                    </p>
-
-                    <div className="flex flex-col md:flex-row gap-6 justify-center mb-16">
-                        <button className="px-12 py-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl font-bold text-lg hover:shadow-2xl hover:shadow-purple-500/40 transition-all duration-300 transform hover:-translate-y-2 hover:scale-105 group">
-                            <span className="flex items-center gap-3">
-                                <RocketLaunchIcon size={20} weight="duotone" />
-                                Start Free Trial
-                                <span className="group-hover:translate-x-2 transition-transform duration-300"><ArrowRightIcon size={20} weight="fill" /></span>
+                            <span className="inline-flex rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-xs font-semibold tracking-[0.16em] text-cyan-200">
+                                VISUAL STORYTELLING
                             </span>
-                        </button>
-                        <button className="px-12 py-6 bg-gray-800/50 backdrop-blur-sm border-2 border-gray-700 rounded-2xl font-bold text-lg hover:bg-gray-700/50 transition-all duration-300 group">
-                            <span className="flex items-center gap-3">
-                                <BookOpenIcon size={20} weight="duotone" />
-                                View Documentation
-                                <span className="group-hover:rotate-12 transition-transform duration-300"><BooksIcon size={20} weight="duotone" /></span>
-                            </span>
-                        </button>
-                    </div>
-
-                    <div className="mt-20 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-                        {[
-                            { value: "60K+", label: "Projects", color: "from-blue-400 to-cyan-400" },
-                            { value: "24/7", label: "Support", color: "from-purple-400 to-pink-400" },
-                            { value: "99.9%", label: "Uptime", color: "from-emerald-400 to-green-400" },
-                            { value: "4.9★", label: "Rating", color: "from-pink-400 to-rose-400" }
-                        ].map((stat, index) => (
-                            <div
-                                key={index}
-                                className="stat-card p-8 bg-gray-800/30 backdrop-blur-sm rounded-2xl border border-gray-700/50 hover:border-gray-600/50 transition-all duration-300"
+                            <h2
+                                id="motion-graphics-title"
+                                className="mt-7 text-4xl font-black leading-tight tracking-[-0.05em] sm:text-6xl lg:text-8xl"
                             >
-                                <div className={`stat-number text-5xl font-bold mb-2 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
+                                <span className="bg-gradient-to-r from-blue-300 to-cyan-300 bg-clip-text text-transparent">
+                                    Motion
+                                </span>{" "}
+                                Graphics
+                            </h2>
+                            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-xl">
+                                Turn static layouts into living compositions with layered
+                                movement, precise timing, and visual depth.
+                            </p>
+
+                            <div className="mt-10 flex flex-wrap justify-center gap-3">
+                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-slate-200">
+                                    <LightningIcon size={19} className="text-cyan-300" />
+                                    Timeline control
+                                </div>
+                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-slate-200">
+                                    <PaletteIcon size={19} className="text-blue-300" />
+                                    Layered visuals
+                                </div>
+                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-slate-200">
+                                    <SpeedometerIcon size={19} className="text-violet-300" />
+                                    Tuned transitions
+                                </div>
+                            </div>
+
+                            <a
+                                href="https://gsap.com/docs/v3/GSAP/"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group mt-10 inline-flex items-center gap-3 rounded-full border border-cyan-300/25 bg-cyan-300/[0.08] px-7 py-4 font-semibold text-cyan-100 transition hover:border-cyan-200/50 hover:bg-cyan-300/[0.14]"
+                            >
+                                Explore GSAP
+                                <ArrowUpRightIcon size={19} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                            </a>
+                        </div>
+                    </section>
+
+                    {/* Panel 2 */}
+                    <section
+                        aria-labelledby="fluid-animation-title"
+                        className="horizontal-panel relative flex min-h-screen w-1/3 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#110d1c] via-[#171027] to-[#090b14] px-5 py-20 sm:px-10"
+                    >
+                        <div aria-hidden="true" className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(rgba(255,255,255,.5)_1px,transparent_1px)] [background-size:24px_24px]" />
+                        <div aria-hidden="true" className="bg-shape absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-fuchsia-500/15 blur-[100px] sm:h-[28rem] sm:w-[28rem]" />
+                        <div aria-hidden="true" className="floating-element absolute right-[15%] top-[18%] h-7 w-7 rounded-full border border-fuchsia-200/40" />
+                        <div aria-hidden="true" className="floating-element absolute bottom-[15%] left-[14%] h-5 w-5 rounded-full bg-purple-300/50 blur-[2px]" />
+
+                        <div className="section-content relative z-10 mx-auto w-full max-w-5xl text-center">
+                            <div className="section-number pointer-events-none absolute -right-2 -top-20 text-7xl font-black tracking-tighter text-white/[0.05] sm:-right-8 sm:-top-28 sm:text-[11rem]">
+                                02
+                            </div>
+                            <span className="inline-flex rounded-full border border-fuchsia-300/20 bg-fuchsia-300/[0.07] px-4 py-2 text-xs font-semibold tracking-[0.16em] text-fuchsia-200">
+                                MOTION SYSTEMS
+                            </span>
+                            <h2
+                                id="fluid-animation-title"
+                                className="mt-7 text-4xl font-black leading-tight tracking-[-0.05em] sm:text-6xl lg:text-8xl"
+                            >
+                                <span className="bg-gradient-to-r from-fuchsia-300 to-rose-300 bg-clip-text text-transparent">
+                                    Fluid
+                                </span>{" "}
+                                Animation
+                            </h2>
+                            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-xl">
+                                Build a coherent motion language with reusable timing,
+                                responsive choreography, and transitions that feel natural.
+                            </p>
+
+                            <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 text-left sm:grid-cols-3">
+                                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur">
+                                    <AtomIcon size={30} className="mb-4 text-fuchsia-300" />
+                                    <h3 className="font-semibold text-white">Precision</h3>
+                                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                                        Control easing, staggering, and duration.
+                                    </p>
+                                </div>
+                                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur">
+                                    <SpiralIcon size={30} className="mb-4 text-blue-300" />
+                                    <h3 className="font-semibold text-white">Continuity</h3>
+                                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                                        Connect multiple scenes into one story.
+                                    </p>
+                                </div>
+                                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur">
+                                    <SlidersHorizontalIcon size={30} className="mb-4 text-cyan-300" />
+                                    <h3 className="font-semibold text-white">Control</h3>
+                                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                                        Keep motion deliberate and easy to tune.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <a
+                                href="https://gsap.com/docs/v3/Plugins/ScrollTrigger/"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group mt-9 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-fuchsia-600 to-rose-600 px-7 py-4 font-semibold text-white shadow-lg shadow-fuchsia-950/40 transition hover:-translate-y-1 hover:shadow-fuchsia-500/20"
+                            >
+                                Learn about ScrollTrigger
+                                <ArrowUpRightIcon size={19} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                            </a>
+                        </div>
+                    </section>
+
+                    {/* Panel 3 */}
+                    <section
+                        aria-labelledby="dynamic-effects-title"
+                        className="horizontal-panel relative flex min-h-screen w-1/3 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-[#071714] via-[#08121a] to-[#05070d] px-5 py-20 sm:px-10"
+                    >
+                        <div aria-hidden="true" className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(135deg,rgba(255,255,255,.4)_1px,transparent_1px)] [background-size:34px_34px]" />
+                        <div aria-hidden="true" className="bg-shape absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/10 blur-[100px] sm:h-[30rem] sm:w-[30rem]" />
+                        <div aria-hidden="true" className="floating-element absolute right-[12%] top-[18%] h-4 w-4 rounded-full bg-emerald-200/60" />
+                        <div aria-hidden="true" className="floating-element absolute bottom-[16%] left-[12%] h-10 w-10 rounded-full border border-blue-200/30" />
+
+                        <div className="section-content relative z-10 mx-auto w-full max-w-5xl text-center">
+                            <div className="section-number pointer-events-none absolute -right-2 -top-20 text-7xl font-black tracking-tighter text-white/[0.05] sm:-right-8 sm:-top-28 sm:text-[11rem]">
+                                03
+                            </div>
+                            <span className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-4 py-2 text-xs font-semibold tracking-[0.16em] text-emerald-200">
+                                INTERACTIVE EXPERIENCE
+                            </span>
+                            <h2
+                                id="dynamic-effects-title"
+                                className="mt-7 text-4xl font-black leading-tight tracking-[-0.05em] sm:text-6xl lg:text-8xl"
+                            >
+                                <span className="bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">
+                                    Dynamic
+                                </span>{" "}
+                                Effects
+                            </h2>
+                            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-xl">
+                                Bring the interface to life with motion that responds to
+                                scrolling, pointer movement, and touch-friendly layouts.
+                            </p>
+
+                            <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur sm:flex-row sm:flex-wrap sm:gap-6 sm:p-7">
+                                <span className="inline-flex items-center gap-2 text-sm text-slate-200 sm:text-base">
+                                    <CursorIcon size={20} className="text-emerald-300" />
+                                    Pointer input
+                                </span>
+                                <span className="inline-flex items-center gap-2 text-sm text-slate-200 sm:text-base">
+                                    <DeviceMobileCameraIcon size={20} className="text-sky-300" />
+                                    Touch layouts
+                                </span>
+                                <span className="inline-flex items-center gap-2 text-sm text-slate-200 sm:text-base">
+                                    <ScanIcon size={20} className="text-cyan-300" />
+                                    Scroll scenes
+                                </span>
+                            </div>
+
+                            <a
+                                href="#contact"
+                                className="group mt-9 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-emerald-600 to-sky-600 px-7 py-4 font-semibold text-white shadow-lg shadow-emerald-950/40 transition hover:-translate-y-1 hover:shadow-emerald-500/20"
+                            >
+                                Continue to the end
+                                <ArrowRightIcon size={19} className="transition-transform group-hover:translate-x-1" />
+                            </a>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            {/* Project details and contact */}
+            <section
+                id="contact"
+                aria-labelledby="contact-title"
+                className="relative overflow-hidden px-5 py-24 sm:px-8 sm:py-32"
+            >
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                    <div className="absolute -left-20 top-20 h-80 w-80 rounded-full bg-blue-500/10 blur-[110px]" />
+                    <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-violet-500/10 blur-[120px]" />
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+                </div>
+
+                <div className="relative z-10 mx-auto max-w-6xl">
+                    <div className="mx-auto max-w-3xl text-center">
+                        <span className="inline-flex rounded-full border border-blue-300/20 bg-blue-300/[0.07] px-4 py-2 text-xs font-semibold tracking-[0.16em] text-blue-200">
+                            BUILT TO EXPLORE
+                        </span>
+                        <h2
+                            id="contact-title"
+                            className="mt-7 text-4xl font-black leading-tight tracking-[-0.05em] sm:text-6xl lg:text-7xl"
+                        >
+                            Make every interaction{" "}
+                            <span className="bg-gradient-to-r from-blue-300 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+                                feel alive.
+                            </span>
+                        </h2>
+                        <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-xl">
+                            Explore the source, experiment with the motion system, and
+                            adapt the components to your next interface.
+                        </p>
+                        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+                            <a
+                                href="https://github.com/pvronin/HeavyMotion_React"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-7 py-4 font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:-translate-y-1 hover:shadow-blue-500/20"
+                            >
+                                <RocketLaunchIcon size={20} weight="duotone" />
+                                View project on GitHub
+                                <ArrowUpRightIcon size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                            </a>
+                            <a
+                                href="#home"
+                                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-7 py-4 font-semibold text-slate-100 transition hover:border-white/30 hover:bg-white/[0.08]"
+                            >
+                                Back to top
+                                <ArrowUpRightIcon size={18} className="-rotate-45" />
+                            </a>
+                        </div>
+                    </div>
+
+                    <div className="stats-grid mt-20 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {featureStats.map((stat) => (
+                            <div
+                                key={stat.value}
+                                className="stat-card rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06] sm:p-7"
+                            >
+                                <div className={`bg-gradient-to-r ${stat.color} bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl`}>
                                     {stat.value}
                                 </div>
-                                <div className="text-gray-400 text-lg">{stat.label}</div>
-                                <div className="mt-4 h-1 bg-gradient-to-r from-gray-700 to-gray-800 rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
-                                        style={{ width: `${85 + index * 5}%` }}
-                                    ></div>
-                                </div>
+                                <p className="mt-3 text-sm leading-6 text-slate-400">
+                                    {stat.label}
+                                </p>
                             </div>
                         ))}
                     </div>
 
-                    {/* بخش ارتباطات */}
-                    <div className="mt-24 pt-12 border-t border-gray-800/50">
-                        <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-                            <div className="text-left">
-                                <h4 className="text-2xl font-bold mb-4">Stay Updated</h4>
-                                <p className="text-gray-400">Get the latest animation tips and updates</p>
-                            </div>
-                            <div className="flex gap-4">
-                                <input
-                                    type="email"
-                                    placeholder="Enter your email"
-                                    className="px-6 py-4 bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-xl w-64 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
-                                />
-                                <button className="px-8 py-4 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl font-semibold hover:shadow-xl hover:shadow-blue-500/30 transition-all duration-300">
-                                    Subscribe
-                                </button>
-                            </div>
+                    <div className="mt-20 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-8 text-center sm:flex-row sm:text-left">
+                        <div>
+                            <h3 className="text-lg font-semibold text-white">Keep exploring.</h3>
+                            <p className="mt-1 text-sm text-slate-400">
+                                Source code and project updates are available on GitHub.
+                            </p>
                         </div>
-
-                        <div className="mt-12 flex justify-center gap-6">
-                            {["Twitter", "GitHub", "Discord", "LinkedIn"].map((social) => (
-                                <button
-                                    key={social}
-                                    className="px-6 py-3 bg-gray-800/30 rounded-lg border border-gray-700 hover:border-blue-500/50 hover:bg-blue-500/10 transition-all duration-300"
-                                >
-                                    {social}
-                                </button>
-                            ))}
-                        </div>
+                        <a
+                            href="https://github.com/pvronin/HeavyMotion_React"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-cyan-300/40 hover:text-cyan-200"
+                        >
+                            <BooksIcon size={18} />
+                            Open repository
+                            <ArrowUpRightIcon size={16} />
+                        </a>
                     </div>
                 </div>
-
             </section>
+
             <Footer />
         </div>
     );

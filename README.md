@@ -1,35 +1,34 @@
-# React + Vite
+# Heavy Motion
 
-Creative React + GSAP Landing Page
-This project is a high-fidelity visual experience designed specifically for premium, aesthetics-focused websites. The primary core of this project is to deliver stunning motions, immersive animations, and rich visual effects.
+A motion-design landing page built with **React 19**, **GSAP 3**, **ScrollTrigger**, and **Tailwind CSS 4**.
 
-📌 Note on Performance: The main focus here is visual storytelling and complex animations rather than raw loading speed. Visual impact is the first priority; speed is secondary.
+The page demonstrates:
+- A split-text hero entrance and layered visual treatment.
+- A three-panel, scroll-pinned horizontal presentation.
+- Section-aware navigation and a scroll progress indicator.
+- Responsive layouts for desktop, tablet, and mobile.
+- A reduced-motion mode that switches the horizontal presentation to a vertical layout.
+- Scoped GSAP animations that are cleaned up with the React component lifecycle.
 
-This is a standalone, interactive home landing page crafted to showcase what's possible when combining modern web development with advanced motion design.
+## Requirements
 
-🛠️ Tech Stack & Tools
-Core: React
+- Node.js 20.19+ or 22.12+
+- npm
 
-Animation: GSAP (GreenSock Animation Platform)
+## Run locally
 
-Styling: Tailwind CSS
+```bash
+npm install
+npm run dev
+```
 
-Icons: Phosphor Icons
+## Quality checks
 
-#ترجمه فارسی -----------------
+```bash
+npm run lint
+npm run build
+```
 
-صفحه فرود خلاقانه با React + GSAP
-این پروژه یک تجربه بصری فوق‌العاده باکیفیت (High-fidelity) است که به طور اختصاصی برای وب‌سایت‌های لوکس و زیبایی‌محور طراحی شده است. هسته اصلی این پروژه، ارائه موشن‌های خیره‌کننده، انیمیشن‌های غوطه‌ورکننده (چشم‌نواز) و افکت‌های بصری غنی است.
+## Notes
 
-📌 نکته‌ای درباره پرفورمنس (کارایی): تمرکز اصلی در اینجا روی روایت داستان بصری (Visual Storytelling) و انیمیشن‌های پیچیده است، نه صرفاً سرعت خام لود شدن سایت. تاثیرگذاری بصری اولویت اول است و سرعت در اولویت دوم قرار دارد.
-
-این برنامه یک لندینگ پیج (صفحه فرود) تک‌صفحه‌ای و تعاملی است که برای نمایش پتانسیلِ ترکیب توسعه وب مدرن با طراحی موشن پیشرفته خلق شده است.
-
-🛠️ تکنولوژی‌ها و ابزارها
-هسته اصلی: React
-
-انیمیشن: GSAP (پلتفرم انیمیشن GreenSock)
-
-استایل‌دهی: Tailwind CSS
-
-آیکون‌ها: Phosphor Icons
+This repository is a front-end showcase. The calls to action link to the project repository or GSAP documentation; there is no newsletter backend, account system, or paid-trial service configured.
